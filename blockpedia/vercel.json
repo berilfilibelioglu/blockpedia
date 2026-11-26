@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/mcapi/:path*", "destination": "https://minecraft-api-dusky.vercel.app/api/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

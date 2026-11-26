@@ -1,0 +1,193 @@
+@import "tailwindcss";
+
+/* Dark mode ("Night") is switched on by adding the .dark class to <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Our own design tokens → usable as Tailwind classes (bg-grass, font-pixel, ...) */
+@theme {
+  --font-pixel: "Pixelify Sans", ui-monospace, monospace;
+  --font-body: "Nunito", system-ui, sans-serif;
+
+  --color-grass: #5b8c32;
+  --color-grass-light: #7cbd4b;
+  --color-dirt: #8b5a2b;
+  --color-dirt-dark: #5e3b1c;
+  --color-stone: #8a8a8a;
+  --color-stone-dark: #4f4f4f;
+  --color-xp: #80ff20;
+  --color-gold: #fcd34d;
+  --color-diamond: #4ee6e0;
+  --color-redstone: #e0352b;
+  --color-ink: #1e1e1e;
+  --color-night: #0b1230;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--color-ink);
+  background: #9fd3ff;
+}
+.dark body {
+  color: #eef1ff;
+  background: var(--color-night);
+}
+
+@layer components {
+  /* Chunky game-style panel: dark outline + light top-left edge + dark bottom-right edge */
+  .mc-panel {
+    background: #c6c6c6;
+    border: 3px solid var(--color-ink);
+    box-shadow: inset 3px 3px 0 #ffffff, inset -3px -3px 0 #555555;
+  }
+  .dark .mc-panel {
+    background: #2a2f4a;
+    border-color: #05070f;
+    box-shadow: inset 3px 3px 0 #4a5280, inset -3px -3px 0 #141831;
+  }
+
+  /* Pressable stone button */
+  .mc-btn {
+    font-family: var(--font-pixel);
+    background: #7d7d7d;
+    color: #fff;
+    text-shadow: 2px 2px 0 #3a3a3a;
+    border: 3px solid var(--color-ink);
+    box-shadow: inset 3px 3px 0 #aaaaaa, inset -3px -3px 0 #4a4a4a;
+    transition: transform 0.1s, background 0.15s;
+  }
+  .mc-btn:hover { background: #8f9dc7; }
+  .mc-btn:active { transform: translateY(2px); box-shadow: inset -3px -3px 0 #aaaaaa, inset 3px 3px 0 #4a4a4a; }
+  .mc-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .mc-btn-green { background: var(--color-grass); box-shadow: inset 3px 3px 0 var(--color-grass-light), inset -3px -3px 0 #3b5e1f; }
+  .mc-btn-green:hover { background: #6ea33f; }
+
+  /* Inventory slot */
+  .mc-slot {
+    background: #8b8b8b;
+    border: 2px solid;
+    border-color: #373737 #ffffff #ffffff #373737;
+  }
+  .dark .mc-slot { background: #1b1f35; border-color: #05070f #4a5280 #4a5280 #05070f; }
+
+  /* Text with a hard pixel shadow */
+  .pixel-shadow { text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.55); }
+
+  /* Keep pixel-art images sharp instead of blurry */
+  .pixelated { image-rendering: pixelated; }
+
+  /* Grass-on-dirt strip used as a divider */
+  .grass-strip {
+    height: 28px;
+    background:
+      linear-gradient(var(--color-grass) 0 10px, transparent 10px),
+      repeating-linear-gradient(90deg, var(--color-grass) 0 12px, var(--color-grass-light) 12px 16px, var(--color-grass) 16px 28px, transparent 28px 32px) top / 100% 14px no-repeat,
+      repeating-linear-gradient(90deg, var(--color-dirt) 0 14px, var(--color-dirt-dark) 14px 18px, var(--color-dirt) 18px 32px);
+  }
+}
+
+/* ---------- Sky background (day / night) ---------- */
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(#6fb6ff, #b9e2ff 70%);
+  transition: background 0.8s;
+  overflow: hidden;
+}
+.dark .sky {
+  background: linear-gradient(#050818, #18214d 75%);
+}
+
+/* Stars only appear at night */
+.stars {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.8s;
+  background-image:
+    radial-gradient(2px 2px at 10% 20%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 30% 70%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 55% 15%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 75% 45%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 90% 10%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 65% 80%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 20% 50%, #fff 50%, transparent 51%);
+  background-size: 400px 300px;
+  animation: twinkle 3s ease-in-out infinite alternate;
+}
+.dark .stars { opacity: 1; }
+@keyframes twinkle { to { filter: brightness(0.5); } }
+
+/* Square sun that turns into a moon */
+.sun {
+  position: absolute;
+  top: 70px;
+  right: 8%;
+  width: 70px;
+  height: 70px;
+  background: #fff6a8;
+  box-shadow: 0 0 0 10px rgba(255, 246, 168, 0.35);
+  transition: background 0.8s, box-shadow 0.8s, transform 0.8s;
+}
+@media (max-width: 640px) { .sun { width: 44px; height: 44px; top: 110px; right: 4%; opacity: 0.6; } }
+.dark .sun {
+  background: #e7ecff;
+  box-shadow: 0 0 0 10px rgba(231, 236, 255, 0.12), inset -14px -10px 0 #c3cbe8;
+  transform: rotate(90deg);
+}
+
+/* Blocky clouds that drift slowly */
+.cloud {
+  position: absolute;
+  height: 26px;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 30px -18px 0 rgba(255, 255, 255, 0.55);
+  animation: drift linear infinite;
+}
+.dark .cloud { background: rgba(120, 140, 200, 0.18); box-shadow: 30px -18px 0 rgba(120, 140, 200, 0.18); }
+@keyframes drift {
+  from { transform: translateX(-250px); }
+  to { transform: translateX(110vw); }
+}
+
+/* ---------- Small animations ---------- */
+.page-enter { animation: page-enter 0.35s ease-out; }
+@keyframes page-enter { from { opacity: 0; transform: translateY(10px); } }
+
+.bob { animation: bob 2.4s ease-in-out infinite; }
+
+/* Small jump of the avatar head when XP is earned */
+.hop { animation: hop 0.45s ease-out; }
+@keyframes hop { 35% { transform: translateY(-7px) rotate(-8deg); } 70% { transform: translateY(0) rotate(4deg); } }
+@keyframes bob { 50% { transform: translateY(-6px); } }
+
+/* Loading blocks that pop one after another */
+.loading-block { animation: block-pop 1s ease-in-out infinite; }
+@keyframes block-pop { 0%, 100% { transform: scale(0.6); opacity: 0.4; } 50% { transform: scale(1); opacity: 1; } }
+
+/* Tiny squares that fly out when you add a favorite */
+.particle {
+  position: fixed;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
+  z-index: 100;
+  animation: particle 0.6s ease-out forwards;
+}
+@keyframes particle {
+  to { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+}
+
+/* Toast slide-in */
+.toast-enter { animation: toast-enter 0.3s ease-out; }
+@keyframes toast-enter { from { transform: translateY(-20px); opacity: 0; } }
+
+/* Shake for a wrong quiz answer */
+.shake { animation: shake 0.35s; }
+@keyframes shake { 25%, 75% { transform: translateX(-6px); } 50% { transform: translateX(6px); } }
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
